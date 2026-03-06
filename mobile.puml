@@ -1,0 +1,57 @@
+@startuml name
+!theme toy
+
+skinparam componentStyle uml2
+skinparam packageStyle rectangle
+
+title Архитектура проекта "BuildAR" (Flutter + Backend + 3D Assets)
+
+package "Mobile App (Flutter)" {
+    [UI Layer (Widgets)] as UI
+    [AR Engine (ARCore/ARKit)] as AR
+    [API Client (Dio/Http)] as API_C
+    [Local Cache (Hive/Sqflite)] as Cache
+    [3D Renderer] as Render
+}
+
+node "Backend Server (Node.js/Python/Go)" {
+    [API Gateway (REST/GraphQL)] as Gateway
+    [Product Service] as ProdService
+    [Auth Service] as AuthService
+    [Asset Manager] as AssetMgr
+}
+
+database "Main Database (PostgreSQL/MongoDB)" {
+    folder "Data" {
+        [Product Metadata]
+        [Shop Info]
+        [Users]
+    }
+}
+
+node "Object Storage (S3 / MinIO)" {
+    folder "Assets" {
+        [3D Models (.glb/.usdz)] as Models
+        [Textures/Images] as Textures
+    }
+}
+
+' Relations
+UI --> API_C : Request Data
+UI --> AR : Initialize AR Session
+AR --> Render : Display Model
+Render --> Cache : Get Cached Model
+
+API_C --> Gateway : JSON/HTTPS
+Gateway --> AuthService : Validate Token
+Gateway --> ProdService : Get Product Info
+Gateway --> AssetMgr : Get Asset Links
+
+ProdService --> [Product Metadata] : Query
+AssetMgr --> Models : Fetch Link
+AssetMgr --> Textures : Fetch Link
+
+API_C ..> Models : Download Binary
+Models ..> Cache : Save for Offline
+
+@enduml
