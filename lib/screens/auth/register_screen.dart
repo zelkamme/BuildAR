@@ -25,23 +25,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-void _register() async {
-  if (_formKey.currentState!.validate()) {
-    final authProvider = context.read<AuthProvider>();
-    await authProvider.register(
-      name: _nameController.text,
-      email: _emailController.text,
-      password: _passwordController.text,
-    );
-    if (mounted && authProvider.isAuthenticated) {
-      Navigator.pop(context);
-    } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ошибка регистрации')),
+  void _register() async {
+    if (_formKey.currentState!.validate()) {
+      final authProvider = context.read<AuthProvider>();
+      await authProvider.register(
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
       );
+      if (mounted && authProvider.isAuthenticated) {
+        Navigator.pop(context);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Ошибка регистрации')),
+        );
+      }
     }
   }
-}
 
   @override
   Widget build(BuildContext context) {

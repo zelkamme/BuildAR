@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/cart_controller.dart';
 import '../models/product.dart';
 import '../state/wishlist_provider.dart';
+import 'ar_view_screen.dart'; // ИМПОРТ AR ЭКРАНА
 
 class DetailsScreen extends StatefulWidget {
   final Product product;
@@ -14,8 +15,8 @@ class DetailsScreen extends StatefulWidget {
 }
 
 class _DetailsScreenState extends State<DetailsScreen> {
-  int selectedTab = 0; // 0 - Описание, 1 - Характеристики
-  int selectedDelivery = 0; // 0 - Курьер, 1 - Самовывоз
+  int selectedTab = 0; 
+  int selectedDelivery = 0; 
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +26,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black),
-        actions: [
+        actions:[
           Consumer<WishlistProvider>(
             builder: (context, wishlist, _) {
               final isInWishlist = wishlist.items
@@ -44,34 +45,33 @@ class _DetailsScreenState extends State<DetailsScreen> {
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children:[
             Container(height: 250, width: double.infinity, color: Colors.grey[100], child: const Icon(Icons.inventory_2, size: 100, color: Colors.grey)),
             
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children:[
                   Text("${widget.product.price} ₽", style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
                   Text(widget.product.name, style: const TextStyle(fontSize: 20)),
                   const SizedBox(height: 15),
 
-                  // КАРТОЧКА ПРОДАВЦА (ИСПРАВЛЕН БОРДЕР)
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: Colors.grey[50], 
                       borderRadius: BorderRadius.circular(12), 
-                      border: Border.all(color: Colors.grey[200]!) // ИСПРАВЛЕНО ТУТ
+                      border: Border.all(color: Colors.grey[200]!) 
                     ),
                     child: Row(
-                      children: [
+                      children:[
                         const CircleAvatar(backgroundColor: Colors.blue, child: Icon(Icons.store, color: Colors.white)),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                            children:[
                               Text(widget.product.sellerName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                               Text("${widget.product.sellerOrders} заказов", style: const TextStyle(color: Colors.grey, fontSize: 12)),
                             ],
@@ -80,20 +80,37 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Row(children: [const Icon(Icons.star, color: Colors.orange, size: 16), Text(" ${widget.product.sellerRating}", style: const TextStyle(fontWeight: FontWeight.bold))]),
+                            Row(children:[const Icon(Icons.star, color: Colors.orange, size: 16), Text(" ${widget.product.sellerRating}", style: const TextStyle(fontWeight: FontWeight.bold))]),
                             Text("${widget.product.reviewsCount} отзывов", style: const TextStyle(color: Colors.blue, fontSize: 12)),
                           ],
                         )
                       ],
                     ),
                   ),
+                  const SizedBox(height: 15),
+
+                  // КНОПКА ПРИМЕРКИ В AR ИЗ КАРТОЧКИ ТОВАРА
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue[600],
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))
+                      ),
+                      icon: const Icon(Icons.view_in_ar, color: Colors.white),
+                      label: const Text("Посмотреть в комнате", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      onPressed: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const ARViewScreen()));
+                      },
+                    ),
+                  ),
                   const SizedBox(height: 20),
 
-                  // ВЫБОР ДОСТАВКИ
                   const Text("Способ получения", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   Row(
-                    children: [
+                    children:[
                       _deliveryChip(0, "Курьером", Icons.local_shipping),
                       const SizedBox(width: 10),
                       _deliveryChip(1, "Самовывоз", Icons.storefront),
@@ -102,7 +119,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                   const SizedBox(height: 20),
 
                   Row(
-                    children: [
+                    children:[
                       _tabButton(0, "Описание"),
                       const SizedBox(width: 15),
                       _tabButton(1, "Характеристики"),
@@ -118,7 +135,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [Text(e.key, style: const TextStyle(color: Colors.grey)), Text(e.value, style: const TextStyle(fontWeight: FontWeight.bold))],
+                            children:[Text(e.key, style: const TextStyle(color: Colors.grey)), Text(e.value, style: const TextStyle(fontWeight: FontWeight.bold))],
                           ),
                         )).toList(),
                       ),
@@ -133,7 +150,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
         color: Colors.white,
         padding: const EdgeInsets.all(16),
         child: Row(
-          children: [
+          children:[
             Expanded(
               child: OutlinedButton(
                 style: OutlinedButton.styleFrom(
@@ -144,20 +161,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
                   ),
                 ),
                 onPressed: () {
-                  // Логика "Добавить в проект" будет доработана
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Добавление в проект будет доступно в ближайшей версии."),
-                    ),
+                    const SnackBar(content: Text("Добавление в проект будет доступно в ближайшей версии.")),
                   );
                 },
-                child: const Text(
-                  "ДОБАВИТЬ В ПРОЕКТ",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
+                child: const Text("ДОБАВИТЬ В ПРОЕКТ", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
               ),
             ),
             const SizedBox(width: 12),
@@ -176,13 +184,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                     const SnackBar(content: Text("Добавлено в корзину")),
                   );
                 },
-                child: const Text(
-                  "В КОРЗИНУ",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
+                child: const Text("В КОРЗИНУ", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
             ),
           ],
@@ -200,10 +202,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
         decoration: BoxDecoration(
           color: isSelected ? Colors.black : Colors.grey[100],
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: isSelected ? Colors.black : Colors.grey[300]!), // ИСПРАВЛЕНО ТУТ
+          border: Border.all(color: isSelected ? Colors.black : Colors.grey[300]!), 
         ),
         child: Row(
-          children: [
+          children:[
             Icon(icon, size: 18, color: isSelected ? Colors.white : Colors.black),
             const SizedBox(width: 8),
             Text(text, style: TextStyle(color: isSelected ? Colors.white : Colors.black, fontWeight: FontWeight.bold)),

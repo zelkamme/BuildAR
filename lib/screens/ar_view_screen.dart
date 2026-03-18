@@ -1,35 +1,58 @@
 import 'package:flutter/material.dart';
-import 'package:ar_flutter_plugin/ar_flutter_plugin.dart';
-import 'package:ar_flutter_plugin/datatypes/node_types.dart';
-import 'package:ar_flutter_plugin/models/ar_node.dart';
-import 'package:ar_flutter_plugin/managers/ar_session_manager.dart';
-import 'package:ar_flutter_plugin/managers/ar_object_manager.dart';
 import 'package:vector_math/vector_math_64.dart' as vector;
-import '../models/product.dart';
+
+import 'package:ar_flutter_plugin_flutterflow/ar_flutter_plugin.dart';
+import 'package:ar_flutter_plugin_flutterflow/datatypes/node_types.dart';
+import 'package:ar_flutter_plugin_flutterflow/datatypes/hittest_result_types.dart';
+import 'package:ar_flutter_plugin_flutterflow/datatypes/config_planedetection.dart';
+import 'package:ar_flutter_plugin_flutterflow/models/ar_node.dart';
+import 'package:ar_flutter_plugin_flutterflow/models/ar_anchor.dart';
+import 'package:ar_flutter_plugin_flutterflow/models/ar_hittest_result.dart';
+import 'package:ar_flutter_plugin_flutterflow/managers/ar_session_manager.dart';
+import 'package:ar_flutter_plugin_flutterflow/managers/ar_object_manager.dart';
+import 'package:ar_flutter_plugin_flutterflow/managers/ar_anchor_manager.dart';
+import 'package:ar_flutter_plugin_flutterflow/managers/ar_location_manager.dart';
 
 class ARViewScreen extends StatefulWidget {
-  final List<Product> products;
-  const ARViewScreen({super.key, required this.products});
+  final List<dynamic>? products;
+  final String? singleModelUrl;
+
+  const ARViewScreen({
+    Key? key,
+    this.products,
+    this.singleModelUrl,
+  }) : super(key: key);
 
   @override
-  State<ARViewScreen> createState() => _ARViewScreenState();
+  _ARViewScreenState createState() => _ARViewScreenState();
 }
 
 class _ARViewScreenState extends State<ARViewScreen> {
   ARSessionManager? arSessionManager;
   ARObjectManager? arObjectManager;
-  late Product selectedProduct;
-  
-  // СОХРАНЯЕМ ТЕКУЩИЙ ОБЪЕКТ СЮДА
-  ARNode? currentNode;
+  ARAnchorManager? arAnchorManager;
+
+  List<ARNode> nodes = [];
+  List<ARAnchor> anchors =[];
+
+  // Дефолтная модель (Стул), если в товаре нет ссылки на 3D
+  String activeModelUrl = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/SheenChair/glTF-Binary/SheenChair.glb";
 
   @override
   void initState() {
     super.initState();
-    selectedProduct = widget.products.first;
+    if (widget.singleModelUrl != null) {
+      activeModelUrl = widget.singleModelUrl!;
+    } else if (widget.products != null && widget.products!.isNotEmpty) {
+      try {
+        // Пробуем взять ссылку из товара, если поля нет - оставляем стул
+        activeModelUrl = widget.products![0].model3dUrl ?? activeModelUrl;
+      } catch (e) {
+        // Игнорируем ошибку, если в классе Product нет поля model3dUrl
+      }
+    }
   }
 
-  // Обязательно очищаем сессию при выходе
   @override
   void dispose() {
     arSessionManager?.dispose();
@@ -39,85 +62,154 @@ class _ARViewScreenState extends State<ARViewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Примерка мебели")),
+      appBar: AppBar(
+        title: const Text('AR Примерка мебели'),
+        backgroundColor: Colors.black87,
+        foregroundColor: Colors.white,
+        actions:[
+          IconButton(
+            icon: const Icon(Icons.delete_sweep),
+            onPressed: onRemoveEverything,
+            tooltip: "Очистить комнату",
+          )
+        ],
+      ),
       body: Stack(
-        children: [
-          ARView(onARViewCreated: onARViewCreated),
-          Positioned(
-            bottom: 30, left: 0, right: 0, height: 80,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: widget.products.length,
-              itemBuilder: (context, i) {
-                final p = widget.products[i];
-                return GestureDetector(
-                  onTap: () {
-                    setState(() => selectedProduct = p);
-                    // Если выбрали новый товар - удаляем старый с экрана
-                    if (currentNode != null) {
-                      arObjectManager?.removeNode(currentNode!);
-                      currentNode = null;
-                    }
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 10),
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: selectedProduct == p ? Colors.blue : Colors.black54,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Center(child: Text(p.name, style: const TextStyle(color: Colors.white))),
-                  ),
-                );
-              },
+        children:[
+          ARView(
+            onARViewCreated: onARViewCreated,
+            planeDetectionConfig: PlaneDetectionConfig.horizontal,
+          ),
+          const Positioned(
+            top: 20, left: 20, right: 20,
+            child: Card(
+              color: Colors.white70,
+              child: Padding(
+                padding: EdgeInsets.all(12.0),
+                child: Text(
+                  "1. Наведи камеру на пол.\n2. Тапни по сетке, чтобы поставить мебель.\n3. Двигай одним пальцем, крути двумя.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
+              ),
             ),
           ),
+          if (widget.products != null && widget.products!.isNotEmpty)
+            Align(
+              alignment: FractionalOffset.bottomCenter,
+              child: Container(
+                color: Colors.white.withOpacity(0.9),
+                height: 100,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: widget.products!.length,
+                  itemBuilder: (context, index) {
+                    final product = widget.products![index];
+                    
+                    String productUrl = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/SheenChair/glTF-Binary/SheenChair.glb";
+                    try { productUrl = product.model3dUrl ?? productUrl; } catch (e) {}
+
+                    String productName = "Товар";
+                    try { productName = product.name; } catch (e) {}
+
+                    final isSelected = activeModelUrl == productUrl;
+
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          activeModelUrl = productUrl;
+                        });
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: isSelected ? Colors.black : Colors.grey[300],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected ? Colors.blueAccent : Colors.transparent,
+                            width: 2,
+                          )
+                        ),
+                        child: Center(
+                          child: Text(
+                            productName,
+                            style: TextStyle(
+                              color: isSelected ? Colors.white : Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            )
         ],
       ),
     );
   }
 
   void onARViewCreated(
-      ARSessionManager session,
-      ARObjectManager object,
-      arAnchorManager,
-      arLocationManager) {
-    arSessionManager = session;
-    arObjectManager = object;
+      ARSessionManager sessionManager,
+      ARObjectManager objectManager,
+      ARAnchorManager anchorManager,
+      ARLocationManager locationManager) {
+    arSessionManager = sessionManager;
+    arObjectManager = objectManager;
+    arAnchorManager = anchorManager;
 
-    // ВЫРУБАЕМ ЖЕСТЫ! ИМЕННО ИЗ-ЗА НИХ ВЫЛЕЗАЕТ РУКА-ОБУЧАЛКА
     arSessionManager!.onInitialize(
+      showFeaturePoints: false,
       showPlanes: true,
-      showFeaturePoints: false, 
-      handlePans: false,     // СМЕРТЬ РУКЕ
-      handleRotation: false, // СМЕРТЬ РУКЕ
+      showAnimatedGuide: false,
+      handlePans: true,
+      handleRotation: true,
     );
     arObjectManager!.onInitialize();
+    arSessionManager!.onPlaneOrPointTap = onPlaneOrPointTapped;
+  }
 
-    arSessionManager!.onPlaneOrPointTap = (hits) async {
-      if (hits.isNotEmpty) {
-        final hit = hits.first;
-        final point = hit.worldTransform.getColumn(3).xyz;
+  Future<void> onPlaneOrPointTapped(List<ARHitTestResult> hitTestResults) async {
+    ARHitTestResult? singleHitTestResult;
+    for (var result in hitTestResults) {
+      if (result.type == ARHitTestResultType.plane) {
+        singleHitTestResult = result;
+        break;
+      }
+    }
 
-        // 1. ЕСЛИ УТКА УЖЕ СТОИТ НА ЭКРАНЕ -> УБИРАЕМ ЕЁ
-        if (currentNode != null) {
-          arObjectManager!.removeNode(currentNode!);
-        }
+    if (singleHitTestResult != null) {
+      var newAnchor = ARPlaneAnchor(transformation: singleHitTestResult.worldTransform);
+      bool? didAddAnchor = await arAnchorManager!.addAnchor(newAnchor);
 
-        // 2. СОЗДАЕМ НОВУЮ УТКУ В ТОМ МЕСТЕ, КУДА ТЫ ТАПНУЛ
-        final node = ARNode(
+      if (didAddAnchor == true) {
+        anchors.add(newAnchor);
+
+        var newNode = ARNode(
           type: NodeType.webGLB,
-          uri: selectedProduct.modelUrl,
-          scale: vector.Vector3(selectedProduct.scale, selectedProduct.scale, selectedProduct.scale),
-          position: point, // Позиция тапа
+          uri: activeModelUrl,
+          scale: vector.Vector3(0.5, 0.5, 0.5), 
+          position: vector.Vector3(0.0, 0.0, 0.0),
+          rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0),
         );
-        
-        // 3. СТАВИМ НА ПОЛ И ЗАПОМИНАЕМ
-        bool? didAdd = await arObjectManager!.addNode(node);
-        if (didAdd != null && didAdd) {
-          currentNode = node;
+
+        bool? didAddNodeToAnchor = await arObjectManager!.addNode(newNode, planeAnchor: newAnchor);
+        if (didAddNodeToAnchor == true) {
+          nodes.add(newNode);
+        } else {
+          arAnchorManager!.removeAnchor(newAnchor);
         }
       }
-    };
+    }
+  }
+
+  Future<void> onRemoveEverything() async {
+    for (var anchor in anchors) {
+      arAnchorManager!.removeAnchor(anchor);
+    }
+    anchors.clear();
+    nodes.clear();
   }
 }

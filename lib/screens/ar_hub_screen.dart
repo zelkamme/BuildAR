@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'room_mapper_screen.dart';
+import 'ar_view_screen.dart'; // ИМПОРТ НОВОГО AR ЭКРАНА
 import '../data/cart_controller.dart';
 
 class ARHubScreen extends StatelessWidget {
@@ -15,7 +15,7 @@ class ARHubScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+            children:[
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(color: Colors.blue[50], shape: BoxShape.circle),
@@ -25,7 +25,7 @@ class ARHubScreen extends StatelessWidget {
               const Text("Примерка в вашей комнате", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 15),
               const Text(
-                "Шаг 1. Замерьте комнату с помощью AR\nШаг 2. Расставьте товары, добавленные в корзину", 
+                "Добавьте товары в корзину и нажмите кнопку ниже, чтобы расставить их у себя дома в дополненной реальности.", 
                 textAlign: TextAlign.center, 
                 style: TextStyle(color: Colors.grey, fontSize: 16, height: 1.5)
               ),
@@ -35,15 +35,14 @@ class ARHubScreen extends StatelessWidget {
                 height: 55,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                  icon: const Icon(Icons.architecture, color: Colors.white),
-                  label: const Text("НАЧАТЬ ЗАМЕР И РАССТАНОВКУ", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  icon: const Icon(Icons.view_in_ar, color: Colors.white),
+                  label: const Text("ОТКРЫТЬ AR", style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                   onPressed: () {
-                    // Проверяем, есть ли что-то в корзине
-                    if (CartController().items.value.isEmpty) {
+                    final items = CartController().items.value;
+                    if (items.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Сначала добавьте товары в корзину!")));
                     } else {
-                      // Запускаем процесс разметки
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const RoomMapperScreen()));
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => ARViewScreen(products: items)));
                     }
                   },
                 ),
