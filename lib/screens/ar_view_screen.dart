@@ -80,20 +80,6 @@ class _ARViewScreenState extends State<ARViewScreen> {
             onARViewCreated: onARViewCreated,
             planeDetectionConfig: PlaneDetectionConfig.horizontal,
           ),
-          const Positioned(
-            top: 20, left: 20, right: 20,
-            child: Card(
-              color: Colors.white70,
-              child: Padding(
-                padding: EdgeInsets.all(12.0),
-                child: Text(
-                  "1. Наведи камеру на пол.\n2. Тапни по сетке, чтобы поставить мебель.\n3. Двигай одним пальцем, крути двумя.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          ),
           if (widget.products != null && widget.products!.isNotEmpty)
             Align(
               alignment: FractionalOffset.bottomCenter,
@@ -107,7 +93,7 @@ class _ARViewScreenState extends State<ARViewScreen> {
                     final product = widget.products![index];
                     
                     String productUrl = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/SheenChair/glTF-Binary/SheenChair.glb";
-                    try { productUrl = product.model3dUrl ?? productUrl; } catch (e) {}
+                    try { productUrl = product.modelUrl ?? productUrl; } catch (e) {}
 
                     String productName = "Товар";
                     try { productName = product.name; } catch (e) {}
@@ -186,11 +172,23 @@ class _ARViewScreenState extends State<ARViewScreen> {
 
       if (didAddAnchor == true) {
         anchors.add(newAnchor);
+        
+        // ИСПРАВЛЕННЫЙ ПОИСК: ищем через cast или simple find
+        double productScale = 0.1;
+        
+        if (widget.products != null) {
+          for (var p in widget.products!) {
+            if (p.modelUrl == activeModelUrl) {
+              productScale = p.scale;
+              break;
+            }
+          }
+        }
 
         var newNode = ARNode(
           type: NodeType.webGLB,
           uri: activeModelUrl,
-          scale: vector.Vector3(0.5, 0.5, 0.5), 
+          scale: vector.Vector3(productScale, productScale, productScale), 
           position: vector.Vector3(0.0, 0.0, 0.0),
           rotation: vector.Vector4(1.0, 0.0, 0.0, 0.0),
         );

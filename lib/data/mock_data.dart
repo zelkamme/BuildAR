@@ -2,7 +2,15 @@ import '../models/product.dart';
 import '../models/chat.dart';
 
 class MockData {
-  // МОК ДАННЫЕ ПРОФИЛЯ
+  static final List<Map<String, String>> testAccounts = [
+    {
+      "email": "admin@test.ru",
+      "password": "admin123",
+      "name": "Иван Админов"
+    },
+  ];
+
+
   static Map<String, dynamic> currentUser = {
     "name": "Иван Дизайнеров",
     "since": "2023",
@@ -12,7 +20,6 @@ class MockData {
       {"name": "Стол лофт дубовый", "price": "12 000 ₽", "date": "Доставлено 12 мая"},
       {"name": "Светильник неон", "price": "3 500 ₽", "date": "Доставлено 5 мая"},
     ],
-    // Базовые адреса для экрана "Мои адреса"
     "addresses": [
       {
         "id": "1",
@@ -31,7 +38,6 @@ class MockData {
         "comment": "Пропуск на рецепции"
       },
     ],
-    // История заказов (read-only)
     "orders": [
       {
         "id": "101",
@@ -57,7 +63,6 @@ class MockData {
     ],
   };
 
-  // МОК ДАННЫЕ ЧАТОВ
   static List<Chat> chats = [
     Chat(
       id: "1", 
@@ -76,13 +81,12 @@ class MockData {
     ),
   ];
 
-  // МОК ДАННЫЕ ТОВАРОВ
   static List<Product> products = [
     Product(
       id: "1",
       name: "Тестовая уточка",
       price: 500,
-      category: "Декор", // Категория
+      category: "Декор", 
       description: "Легендарная желтая уточка. Идеально подходит для проверки освещения.",
       characteristics: {"Материал": "Пластик", "Цвет": "Желтый", "Вес": "50 г"},
       modelUrl: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Duck/glTF-Binary/Duck.glb",
@@ -99,7 +103,7 @@ class MockData {
       id: "2",
       name: "Кроссовки Nike Air",
       price: 15000,
-      category: "Обувь", // Категория
+      category: "Обувь",
       description: "Оригинальные кроссовки. Примерьте в AR, чтобы понять размер.",
       characteristics: {"Размер": "42, 43, 44", "Сезон": "Лето", "Материал": "Текстиль"},
       modelUrl: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/MaterialsVariantsShoe/glTF-Binary/MaterialsVariantsShoe.glb",
@@ -116,7 +120,7 @@ class MockData {
       id: "3",
       name: "Дизайнерское кресло",
       price: 24000,
-      category: "Мебель", // Категория
+      category: "Мебель",
       description: "Кресло в стиле лофт. Проверьте, влезет ли оно в комнату.",
       characteristics: {"Высота": "120 см", "Ширина": "80 см", "Каркас": "Дерево"},
       modelUrl: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/SheenChair/glTF-Binary/SheenChair.glb",
@@ -133,7 +137,7 @@ class MockData {
       id: "4",
       name: "Игровая приставка",
       price: 45000,
-      category: "Техника", // Категория
+      category: "Техника",
       description: "Поставь на тумбочку в AR, чтобы понять габариты.",
       characteristics: {"Память": "1 ТБ", "Цвет": "Белый", "Геймпады": "1 шт"},
       modelUrl: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Box/glTF-Binary/Box.glb",

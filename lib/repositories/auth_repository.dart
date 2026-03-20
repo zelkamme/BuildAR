@@ -2,7 +2,7 @@ import 'dart:convert';
 import '../api/auth_api.dart';
 
 class AuthRepository {
-  final AuthApi _authApi; // Используем интерфейс, а не конкретный класс
+  final AuthApi _authApi;
 
   AuthRepository(this._authApi);
 
@@ -28,7 +28,6 @@ class AuthRepository {
     }
   }
 
-  // Вспомогательный метод для обработки ответов
   Map<String, dynamic> _handleResponse(dynamic response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return jsonDecode(response.body);

@@ -80,11 +80,8 @@ class _RoomMapperScreenState extends State<RoomMapperScreen> {
 
     arSessionManager!.onPlaneOrPointTap = (hits) async {
       if (hits.isNotEmpty) {
-        // Берем координаты точки тапа
         final point = hits.first.worldTransform.getColumn(3).xyz;
         setState(() => points.add(point));
-
-        // Ставим визуальный маркер (кубик) в угол
         final node = ARNode(
           type: NodeType.webGLB,
           uri: "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/Box/glTF-Binary/Box.glb",

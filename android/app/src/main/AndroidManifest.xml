@@ -13,7 +13,7 @@
         android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher">
 
-        <!-- 2. ДОБАВИТЬ tools:replace="android:value" -->
+       
         <meta-data 
             android:name="com.google.ar.core" 
             android:value="required" 

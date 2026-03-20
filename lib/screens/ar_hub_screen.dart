@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'ar_view_screen.dart'; // ИМПОРТ НОВОГО AR ЭКРАНА
+import 'ar_view_screen.dart';
 import '../data/cart_controller.dart';
 
 class ARHubScreen extends StatelessWidget {

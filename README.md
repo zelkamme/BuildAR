@@ -1,17 +1,101 @@
-# mobile
+# BuildAR — AR Marketplace App
 
-A new Flutter project.
+**BuildAR** — это мобильное приложение на базе Flutter, объединяющее классический маркетплейс и технологии дополненной реальности (AR). Проект позволяет пользователям не только покупать товары, но и «примерять» их в своем интерьере перед покупкой, а также создавать технические планы помещений.
 
-## Getting Started
+## 🚀 Основные возможности (текущий функционал)
 
-This project is a starting point for a Flutter application.
+### 🛒 Маркетплейс
+*   **Умный каталог:** Фильтрация товаров по категориям (Мебель, Обувь, Декор, Техника), поиск и сортировка по цене/популярности.
+*   **Система фильтров:** Возможность отображения только тех товаров, которые имеют 3D-модель для AR.
+*   **Избранное и Корзина:** Полноценный цикл управления покупками (State Management через Provider).
+*   **Профиль пользователя:** Личный кабинет с историей заказов, управлением адресами и кабинетом продавца (MVP-заглушки).
 
-A few resources to get you started if this is your first Flutter project:
+### 🕶 Дополненная реальность (AR)
+*   **AR-привязка:** Размещение 3D-моделей товаров (формат `.glb`) на горизонтальных плоскостях (пол, стол).
+*   **Интерактив:** Перемещение и вращение объектов в пространстве с помощью жестов.
+*   **Мульти-просмотр:** Возможность добавить в AR-сцену сразу несколько товаров из корзины для оценки их сочетаемости.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### 📐 Инструменты проектирования
+*   **Room Mapper:** Режим разметки углов комнаты с помощью AR-меток.
+*   **Blueprint:** Автоматическая генерация технического 2D-плана комнаты с расчетом расстояний между точками на основе данных AR-сессии.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+---
+
+## 🏗 Архитектура проекта
+
+Приложение построено с разделением на слои (Clean Architecture approach):
+*   **API Layer:** Абстрактные интерфейсы для сетевых запросов.
+*   **Repositories:** Прослойка данных, управляющая логикой выбора источника (сейчас используются `Mock` и `InMemory` реализации).
+*   **State Management:** Использование `Provider` для управления глобальным состоянием (Auth, Wishlist, User, Projects).
+*   **UI Layer:** Разбиение на независимые экраны и переиспользуемые виджеты.
+
+---
+
+## 🛠 Технологический стек
+*   **Framework:** [Flutter](https://flutter.dev)
+*   **State Management:** [Provider](https://pub.dev/packages/provider)
+*   **AR Engine:** [ar_flutter_plugin_flutterflow](https://pub.dev/packages/ar_flutter_plugin_flutterflow) (ARCore / ARKit)
+*   **3D Math:** [vector_math](https://pub.dev/packages/vector_math)
+*   **Networking:** [http](https://pub.dev/packages/http) (подготовлено под интеграцию с Backend)
+
+---
+
+## 📦 Инструкция по сборке
+
+### Требования
+*   Flutter SDK: `^3.0.0`
+*   Dart SDK: `^3.0.0`
+*   **Физическое устройство** с поддержкой AR (ARCore для Android / ARKit для iOS). На эмуляторах AR-режим работать не будет.
+
+### Установка
+1.  Клонируйте репозиторий:
+    ```bash
+    git clone https://github.com/your-repo/build-ar.git
+    ```
+2.  Перейдите в директорию проекта:
+    ```bash
+    cd build-ar
+    ```
+3.  Установите зависимости:
+    ```bash
+    flutter pub get
+    ```
+4.  Запустите проект:
+    ```bash
+    flutter run
+    ```
+
+### Настройка разрешений
+Для корректной работы AR убедитесь, что в манифестах добавлены разрешения:
+*   **Android:** Доступ к камере (`android.permission.CAMERA`) и `Google Play Services for AR`.
+*   **iOS:** Доступ к камере в `Info.plist` (`NSCameraUsageDescription`).
+
+---
+
+## 📂 Структура проекта
+```text
+lib/
+├── api/             # Интерфейсы взаимодействия с сервером
+├── config/          # Конфигурация окружения (Dev/Prod)
+├── data/            # Мок-данные и локальные контроллеры
+├── models/          # Сущности (Product, Chat, Message)
+├── repositories/    # Логика обработки данных
+├── screens/         # Экранные формы (UI)
+│   ├── ar/          # Все, что связано с камерой и 3D
+│   ├── auth/        # Регистрация и вход
+│   └── profile/     # Личный кабинет
+├── state/           # Провайдеры управления состоянием
+└── main.dart        # Точка входа и инициализация приложения
+```
+
+---
+
+## 📈 Статус MVP и планы
+На данный момент реализована клиентская часть с имитацией Backend-сервисов.
+**В следующих версиях:**
+1.  Подключение реальной базы данных (PostgreSQL/Node.js).
+2.  Система сохранения проектов расстановки мебели в облако.
+3.  Инструмент автоматической генерации 3D-моделей по фотографиям для продавцов.
+
+---
+*Разработано в рамках отборочного этапа олимпиады «IT-Планета 2026».*

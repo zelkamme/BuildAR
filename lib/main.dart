@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 import 'api/auth_api.dart';
 import 'api/catalog_api.dart';
@@ -22,6 +24,7 @@ import 'state/auth_provider.dart';
 import 'state/projects_provider.dart';
 import 'state/user_provider.dart';
 import 'state/wishlist_provider.dart';
+import 'screens/auth/login_screen.dart';
 
 void main() => runApp(const ARMarketplaceApp());
 
@@ -30,11 +33,8 @@ class ARMarketplaceApp extends StatelessWidget {
 
   @override 
   Widget build(BuildContext context) {  
-    final authRepository = AuthRepository(HttpAuthApi()); // Здесь будет внедрена реальная API/репозитория
+    final authRepository = AuthRepository(HttpAuthApi());
 
-
-    // На данном этапе остальные API/репозитории будут внедрены позже,
-    // но уже выделены в архитектуре.
     final wishlistRepository = WishlistRepository(
       _InMemoryWishlistApi(),
     );
@@ -45,7 +45,7 @@ class ARMarketplaceApp extends StatelessWidget {
       _MockUserApi(),
     );
     final productRepository = ProductRepository(
-      _MockCatalogApi(),
+      HttpCatalogApi(), 
     );
 
     return MultiProvider(
@@ -72,7 +72,14 @@ class ARMarketplaceApp extends StatelessWidget {
           useMaterial3: true,
           colorSchemeSeed: Colors.blue,
         ),
-        home: const MainNavigation(),
+        home: Consumer<AuthProvider>(
+          builder: (context, auth, _) {
+            if (auth.isAuthenticated) {
+              return const MainNavigation();
+            }
+            return const LoginScreen();
+          },
+         ),
       ),
     );
   }
@@ -90,7 +97,7 @@ class _MainNavigationState extends State<MainNavigation> {
   final _pages = [
     const CatalogScreen(),
     const CartScreen(),
-    const ARHubScreen(), // Наш новый AR раздел
+    const ARHubScreen(),
     const MessagesScreen(),
     const ProfileScreen(),
   ];
@@ -117,7 +124,6 @@ class _MainNavigationState extends State<MainNavigation> {
   }
 }
 
-/// Временные реализации API, работающие поверх локальных мок‑данных.
 
 class _MockCatalogApi implements CatalogApi {
   @override

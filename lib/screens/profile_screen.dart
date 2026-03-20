@@ -5,6 +5,7 @@ import '../state/user_provider.dart';
 import 'profile/addresses_screen.dart';
 import 'profile/orders_screen.dart';
 import 'seller/dashboard_screen.dart';
+import '../state/auth_provider.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -21,7 +22,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       () => context.read<UserProvider>().loadProfile(),
     );
   }
-
+  void _showLogoutDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Выход"),
+        content: const Text("Вы уверены, что хотите выйти из аккаунта?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("ОТМЕНА", style: TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              context.read<AuthProvider>().logout();
+            },
+            child: const Text("ВЫЙТИ", style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
   Widget _statCard(String title, String value, IconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -210,21 +232,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   },
                 ),
                 const Divider(height: 0),
-                ListTile(
+                 ListTile(
                   leading: const Icon(Icons.logout, color: Colors.red),
                   title: const Text(
                     'Выйти',
                     style: TextStyle(color: Colors.red),
                   ),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Auth‑флоу будет подключён на следующем этапе.',
-                        ),
-                      ),
-                    );
-                  },
+                  onTap: _showLogoutDialog,
                 ),
               ],
             ),
@@ -312,7 +326,6 @@ class AddProductScreen extends StatelessWidget {
           const SizedBox(height: 30),
           ElevatedButton(
             onPressed: () {
-              // Добавьте логику обработки формы здесь
             },
             child: const Text('Добавить товар'),
           )

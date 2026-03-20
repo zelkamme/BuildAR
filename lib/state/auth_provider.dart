@@ -1,8 +1,6 @@
-// lib/state/auth_provider.dart
 import 'package:flutter/foundation.dart';
-
-
 import '../repositories/auth_repository.dart';
+import '../data/mock_data.dart';
 
 enum AuthStatus {
   unknown,
@@ -60,8 +58,24 @@ class AuthProvider extends ChangeNotifier {
   Future<void> login({required String email, required String password}) async {
     _setLoading(true);
     try {
+      final mockUser = MockData.testAccounts.firstWhere(
+        (acc) => acc['email'] == email && acc['password'] == password,
+        orElse: () => {},
+      );
+
+      if (mockUser.isNotEmpty) {
+        _state = AuthState(
+          status: AuthStatus.authenticated, 
+          user: {'name': mockUser['name'], 'email': email}
+        );
+        notifyListeners();
+        return;
+      }
+
       final user = await _repository.login(email: email, password: password);
       _state = AuthState(status: AuthStatus.authenticated, user: user);
+    } catch (e) {
+       // Ошибка бэка
     } finally {
       _setLoading(false);
     }
@@ -85,9 +99,12 @@ class AuthProvider extends ChangeNotifier {
     _setLoading(true);
     try {
       await _repository.logout();
-      _state = const AuthState(status: AuthStatus.unauthenticated);
+    } catch (e) {
+      debugPrint("Logout error: $e");
     } finally {
+      _state = const AuthState(status: AuthStatus.unauthenticated, user: null);
       _setLoading(false);
+      notifyListeners();
     }
   }
 

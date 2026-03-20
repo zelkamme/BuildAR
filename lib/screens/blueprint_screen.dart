@@ -27,16 +27,14 @@ class BlueprintScreen extends StatelessWidget {
         },
       ),
       
-      // КНОПКА ПЕРЕХОДА В РАССТАНОВКУ
+      
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: Colors.black,
         icon: const Icon(Icons.chair, color: Colors.white),
         label: const Text("Расставить мебель из корзины", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         onPressed: () {
-          // Берем товары из корзины и передаем в AR режим
           final items = CartController().items.value;
-          // Используем pushReplacement чтобы закрыть чертеж и открыть AR Мебель
           Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => ARViewScreen(products: items)));
         },
       ),

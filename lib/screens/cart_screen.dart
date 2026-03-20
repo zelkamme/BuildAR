@@ -16,7 +16,7 @@ class CartScreen extends StatelessWidget {
           if (items.isEmpty) return const Center(child: Text("Корзина пуста", style: TextStyle(fontSize: 18, color: Colors.grey)));
           
           int itemsTotal = items.fold(0, (sum, item) => sum + item.price);
-          int deliveryFee = 500; // Фиксированная доставка для примера
+          int deliveryFee = 500; 
           
           return Column(
             children: [
@@ -53,7 +53,7 @@ class CartScreen extends StatelessWidget {
                 ),
               ),
               
-              // БЛОК ОФОРМЛЕНИЯ ЗАКАЗА
+              
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(

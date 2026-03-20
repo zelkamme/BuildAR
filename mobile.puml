@@ -14,7 +14,7 @@ package "Mobile App (Flutter)" {
     [3D Renderer] as Render
 }
 
-node "Backend Server (Node.js/Python/Go)" {
+node "Backend Server (Go)" {
     [API Gateway (REST/GraphQL)] as Gateway
     [Product Service] as ProdService
     [Auth Service] as AuthService
@@ -29,7 +29,7 @@ database "Main Database (PostgreSQL/MongoDB)" {
     }
 }
 
-node "Object Storage (S3 / MinIO)" {
+node "Object Storage (S3)" {
     folder "Assets" {
         [3D Models (.glb/.usdz)] as Models
         [Textures/Images] as Textures

@@ -1,5 +1,5 @@
 
-
+import 'dart:convert';
 import '../config/environment.dart';
 import 'package:http/http.dart' as http;
 
@@ -11,44 +11,37 @@ abstract class AuthApi {
 }
 
 class HttpAuthApi implements AuthApi {
-  final http.Client _client;
-  final EnvironmentConfig _env;
-
-  HttpAuthApi({
-    http.Client? client,
-    EnvironmentConfig? environment,
-  })  : _client = client ?? http.Client(),
-        _env = environment ?? AppEnvironments.current;
-
+  final http.Client _client = http.Client();
+  final EnvironmentConfig _env = AppEnvironments.current;
   Uri _uri(String path) => Uri.parse('${_env.apiBaseUrl}$path');
 
+  Map<String, String> get _headers => {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
+
   @override
-  Future<http.Response> login({
-    required String email,
-    required String password,
-  }) {
+  Future<http.Response> login({required String email, required String password}) {
     return _client.post(
       _uri('/auth/login'),
-      body: {
+      headers: _headers,
+      body: jsonEncode({
         'email': email,
         'password': password,
-      },
+      }),
     );
   }
 
   @override
-  Future<http.Response> signup({
-    required String email,
-    required String password,
-    required String name,
-  }) {
+  Future<http.Response> signup({required String email, required String password, required String name}) {
     return _client.post(
       _uri('/auth/signup'),
-      body: {
+      headers: _headers,
+      body: jsonEncode({
         'email': email,
         'password': password,
         'name': name,
-      },
+      }),
     );
   }
 
